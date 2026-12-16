@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Language generations 1 to 4</title>
+<meta name="claude:search" content="A colourful study page and mini-game set about the first four generations of programming languages: machine language, assembly, high-level procedural languages and fourth generation languages. It has a live demo of one job written at four levels, a cheat-sheet stack, a comparison table, common mix-ups and four activities (sort cards, mystery code, odd one out, quiz). Neo-brutalist graph-paper look, like a revision poster or a language-learning app.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EAF1F8;--ink:#0E1A2B;--mute:#46566C;--card:#fff;--grid:#D3DFEC;--g1:#E5484D;--g2:#F5A524;--g3:#12A594;--g4:#7B5BF2;--g1t:#FFE2E3;--g2t:#FFEFCB;--g3t:#D3F4EC;--g4t:#E7E0FF;--d:'Bricolage Grotesque',system-ui,sans-serif;--b:'IBM Plex Sans',system-ui,sans-serif;--m:'JetBrains Mono',ui-monospace,Menlo,monospace}
+/* layout idea: graph-paper page, thick ink outlines, hard offset shadows; a four-step ladder from bits to human language */
+*{box-sizing:border-box}html{color-scheme:light;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:400 17px/1.55 var(--b);background:var(--paper) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/30px 30px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/30px 30px}
+h1,h2,h3,h4{font-family:var(--d);text-wrap:balance;line-height:1.05;margin:0}p{margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--g4);outline-offset:2px}
+.box{background:var(--card);border:2.5px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink)}
+.chip{display:inline-block;font:600 13px/1 var(--m);padding:6px 9px;border:2px solid var(--ink);border-radius:99px;background:var(--card)}
+.sec{padding:54px 0 6px}.sec>.wrap>h2{font-size:clamp(30px,5vw,46px);margin-bottom:8px}.lead{max-width:62ch;color:var(--mute);margin-bottom:22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:2.5px solid var(--ink);background:var(--card)}.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.brand{font:600 13px/1 var(--m);letter-spacing:.04em}.top nav{display:flex;gap:6px;flex-wrap:wrap}.top nav a{font:600 14px/1 var(--m);text-decoration:none;padding:8px 11px;border-radius:8px;border:2px solid transparent}.top nav a:hover{border-color:var(--ink);background:var(--g2t)}
+.hero{padding-top:44px;padding-bottom:10px}.hero h1{font-size:clamp(38px,7vw,78px);font-weight:800;letter-spacing:-.025em;max-width:15ch}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 58%,var(--g2) 58%,var(--g2) 92%,transparent 92%)}
+.hero .lead{font-size:19px;margin:16px 0 28px}
+.demo{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);overflow:hidden}
+.demo .l{padding:18px;min-width:0}.demo .r{padding:18px;border-left:2.5px solid var(--ink);background:var(--tint,var(--g1t));transition:background .25s}
+.jobbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.job{font:600 14px/1.3 var(--m)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:2.5px solid var(--ink);background:var(--card);border-radius:10px;padding:9px 14px;font:800 18px/1 var(--d);box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.tab:hover{transform:translate(-1px,-1px)}.tab[aria-selected=true]{transform:translate(3px,3px);box-shadow:none;background:var(--c)}
+.tab[data-g="1"]{--c:var(--g1);color:#fff}.tab[data-g="2"]{--c:var(--g2)}.tab[data-g="3"]{--c:var(--g3);color:#fff}.tab[data-g="4"]{--c:var(--g4);color:#fff}.tab:not([aria-selected=true]){color:var(--ink)}
+.code{font:500 16px/1.7 var(--m);background:var(--ink);color:#EAF1F8;border-radius:10px;padding:14px 16px;margin:12px 0;overflow-x:auto;white-space:pre}
+.code .o{color:#FF8A8E}.code .a{color:#9BD1FF}.code .k{color:#FFC857}.code .s{color:#7FE3D0}.code .c{color:#8FA3BD}.code .q{color:#C3B2FF}.code .t{color:#FFC857}
+.code .dec{display:none;color:#FFC857;margin-left:14px}.code.decoded .dec{display:inline}
+.cap{font-size:15px;color:var(--mute);max-width:60ch}.cap b{color:var(--ink)}
+.codelabel{font:600 12px/1 var(--m);letter-spacing:.05em;color:var(--mute);margin:12px 0 -4px}
+.arrowrow{font:600 14px/1 var(--m);color:var(--mute);padding:2px 0 2px 4px}
+.btn{border:2.5px solid var(--ink);background:var(--card);border-radius:10px;padding:8px 13px;font:600 15px/1 var(--b);box-shadow:3px 3px 0 var(--ink)}.btn:hover{background:var(--g2t)}.btn:active{transform:translate(3px,3px);box-shadow:none}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.subtabs .chip{cursor:pointer}.subtabs .chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.blocks{display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin:12px 0}.blk{font:600 15px/1 var(--b);padding:10px 14px;border-radius:8px;border:2px solid var(--ink);background:var(--g2)}.blk.e{background:var(--g4);color:#fff;border-radius:18px 18px 8px 8px}.blk.m{background:var(--g1);color:#fff}.blk.t{background:var(--g3);color:#fff}
+.demo .r h3{font-size:25px;margin-bottom:4px}.demo .r .tagline{font:600 15px/1.3 var(--m);margin-bottom:14px}
+.facts{display:grid;gap:10px;margin:0}.facts div{background:var(--card);border:2px solid var(--ink);border-radius:9px;padding:8px 11px}.facts dt{font:600 12px/1 var(--m);color:var(--mute);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}.facts dd{margin:0;font-weight:600;font-size:15.5px;line-height:1.35}
+.meter{display:flex;gap:4px;margin-top:4px}.meter i{flex:1;height:12px;border:2px solid var(--ink);border-radius:4px;background:var(--card)}.meter i.on{background:var(--c)}
+@media (max-width:820px){.demo{grid-template-columns:minmax(0,1fr)}.demo .r{border-left:0;border-top:2.5px solid var(--ink)}}
+</style>
+<header class="top"><div class="wrap">
+<div class="brand">UNIT 3.1 · COMPUTER LANGUAGES · GENERATIONS 1 TO 4</div>
+<nav aria-label="Sections"><a href="#ladder">Ladder</a><a href="#stack">Cheat sheet</a><a href="#compare">Compare</a><a href="#mixups">Mix-ups</a><a href="#play">Play</a></nav>
+</div></header>
+
+<section class="hero wrap">
+<h1>From 0s and 1s to <em>“just tell me what you want”</em></h1>
+<p class="lead">Every new generation of programming languages moves the programmer one step further from the hardware and one step closer to human language. Same job below, four levels. Tap a generation.</p>
+<div class="box demo" id="demo">
+<div class="l">
+<div class="jobbar"><span class="chip">THE JOB</span><span class="job">Add num1 and num2 and keep the result in sum.</span></div>
+<div class="tabs" role="tablist" aria-label="Generation">
+<button class="tab" role="tab" data-g="1" aria-selected="true">1GL</button><button class="tab" role="tab" data-g="2" aria-selected="false">2GL</button><button class="tab" role="tab" data-g="3" aria-selected="false">3GL</button><button class="tab" role="tab" data-g="4" aria-selected="false">4GL</button>
+</div>
+<div id="demoBody" aria-live="polite"></div>
+</div>
+<div class="r" id="demoSide"></div>
+</div>
+</section>
+
+<style>
+#ladder{padding-top:44px}.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;min-height:260px}
+.step{display:flex;flex-direction:column;justify-content:flex-end;text-align:left;border:2.5px solid var(--ink);border-radius:12px 12px 0 0;box-shadow:5px 0 0 var(--ink);padding:12px 14px;text-decoration:none;color:var(--ink);transform-origin:bottom;animation:rise .7s cubic-bezier(.2,.9,.3,1) both;transition:transform .15s}
+.step:hover{transform:translateY(-6px)}.step b{font:800 clamp(30px,5vw,54px)/1 var(--d)}.step span{font:600 13.5px/1.3 var(--m)}.step small{font:500 14px/1.3 var(--b);margin-top:6px}
+.step:nth-child(1){height:34%;background:var(--g1);color:#fff;min-height:112px;animation-delay:.0s}.step:nth-child(2){height:56%;background:var(--g2);min-height:158px;animation-delay:.08s}.step:nth-child(3){height:78%;background:var(--g3);color:#fff;min-height:204px;animation-delay:.16s}.step:nth-child(4){height:100%;background:var(--g4);color:#fff;min-height:250px;animation-delay:.24s}
+@keyframes rise{from{transform:scaleY(.82)}to{transform:scaleY(1)}}
+.axis{display:flex;justify-content:space-between;gap:10px;font:600 13px/1.2 var(--m);border-top:2.5px solid var(--ink);padding-top:8px;margin-top:0}
+@media (max-width:640px){.stairs{gap:6px}.step{padding:9px 8px}.step small{display:none}.step span{font-size:11.5px}}
+</style>
+<section class="sec" id="ladder"><div class="wrap">
+<h2>The ladder</h2>
+<p class="lead">Taller step, more abstraction. Each step also comes with new hardware.</p>
+<div class="stairs">
+<a class="step" href="#g1"><b>1GL</b><span>Machine language</span><small>Vacuum tubes</small></a>
+<a class="step" href="#g2"><b>2GL</b><span>Assembly</span><small>Transistor-based computers</small></a>
+<a class="step" href="#g3"><b>3GL</b><span>High-level, procedural</span><small>Integrated circuits</small></a>
+<a class="step" href="#g4"><b>4GL</b><span>Data, markup, objects, visual</span><small>Microprocessors</small></a>
+</div>
+<div class="axis"><span>← closer to the hardware</span><span>closer to humans →</span></div>
+</div></section>
+
+<style>
+#stack .cards{display:grid;gap:26px}
+.gcard{overflow:hidden}.gh{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-bottom:2.5px solid var(--ink);background:var(--c);color:var(--fg,#fff)}
+.gh .n{font:800 clamp(40px,7vw,68px)/1 var(--d)}.gh h3{font-size:clamp(22px,3.4vw,32px)}.gh .tg{font:600 14px/1.3 var(--m);margin-top:4px}.gh .hw{margin-left:auto;background:var(--card);color:var(--ink)}
+.gb{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0}.gb>div{padding:18px}.gb>div+div{border-left:2.5px solid var(--ink);background:var(--t)}
+.gb h4{font-size:15px;font-family:var(--m);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.gb ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}.gb li{padding-left:26px;position:relative;font-size:16px}.gb li::before{content:"";position:absolute;left:0;top:.35em;width:14px;height:14px;border:2.5px solid var(--ink);background:var(--c);border-radius:3px}
+.kw{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}.kw .chip{background:var(--card)}.pc{display:grid;gap:8px;margin:0}.pc div{background:var(--card);border:2px solid var(--ink);border-radius:9px;padding:8px 11px;font-size:15px}.pc b{display:block;font:600 12px/1 var(--m);letter-spacing:.04em;color:var(--mute);text-transform:uppercase;margin-bottom:3px}
+.g4split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g4split>div{padding:18px}.g4split>div+div{border-left:2.5px solid var(--ink);background:var(--g4t)}.g4split ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}.g4split li{padding-left:26px;position:relative;font-size:16px}.g4split li::before{content:"";position:absolute;left:0;top:.35em;width:14px;height:14px;border:2.5px solid var(--ink);background:var(--g4);border-radius:3px}
+.g4split h4{font:600 14px/1.2 var(--m);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}.g4split .p{font:600 12px/1 var(--m);color:var(--mute);margin-top:12px}
+@media (max-width:760px){.gb,.g4split{grid-template-columns:minmax(0,1fr)}.gb>div+div,.g4split>div+div{border-left:0;border-top:2.5px solid var(--ink)}.gh .hw{margin-left:0}}
+</style>
+<section class="sec" id="stack"><div class="wrap">
+<h2>Cheat sheet</h2>
+<p class="lead">Five things to remember about each generation. If you know these, you can answer most questions.</p>
+<div class="cards">
+
+<article class="box gcard" id="g1" style="--c:var(--g1);--t:var(--g1t)">
+<div class="gh"><span class="n">1GL</span><div><h3>Machine language</h3><p class="tg">Speak CPU.</p></div><span class="chip hw">vacuum tubes · 1940s</span></div>
+<div class="gb"><div><h4>Remember</h4><ul>
+<li>Only <b>binary</b>: strings of 0s and 1s that the CPU reads as commands.</li>
+<li>Each instruction has two parts: an <b>operation code</b> (the action) and an <b>operand</b> (a memory address).</li>
+<li><b>No translator</b>. The CPU runs it directly, so it is fast.</li>
+<li><b>Machine-dependent</b>: for another machine you rewrite the whole program.</li>
+<li>Almost impossible for humans to read, write or fix.</li></ul></div>
+<div><h4>Key words</h4><div class="kw"><span class="chip">binary</span><span class="chip">operation code</span><span class="chip">operand</span><span class="chip">machine-dependent</span><span class="chip">vacuum tubes</span></div>
+<dl class="pc"><div><b>Translator</b>none</div><div><b>Textbook</b>pp. 94 and 96</div></dl></div></div>
+</article>
+
+<article class="box gcard" id="g2" style="--c:var(--g2);--t:var(--g2t);--fg:var(--ink)">
+<div class="gh"><span class="n">2GL</span><div><h3>Assembly language</h3><p class="tg">Nicknames for bits.</p></div><span class="chip hw">transistor-based computers · 1950s</span></div>
+<div class="gb"><div><h4>Remember</h4><ul>
+<li><b>Mnemonics</b> (memory aids) replace the 0s and 1s: <i>add, load, store</i>.</li>
+<li>Operands get <b>symbolic names</b>: <i>num1, num2, sum</i>.</li>
+<li>An <b>assembler</b> translates it: one assembly instruction becomes one machine instruction.</li>
+<li>The sum is still two or three lines, but <b>easier to read and less error-prone</b>.</li>
+<li>Still <b>machine-dependent</b> and harder than high-level languages, yet still used for compact, fast code, operating systems and drivers.</li></ul></div>
+<div><h4>Key words</h4><div class="kw"><span class="chip">mnemonics</span><span class="chip">symbolic operands</span><span class="chip">assembler</span><span class="chip">transistor-based</span></div>
+<dl class="pc"><div><b>Translator</b>assembler</div><div><b>Textbook</b>pp. 94 and 96</div></dl></div></div>
+</article>
+
+<article class="box gcard" id="g3" style="--c:var(--g3);--t:var(--g3t)">
+<div class="gh"><span class="n">3GL</span><div><h3>High-level procedural languages</h3><p class="tg">Write sentences, run anywhere.</p></div><span class="chip hw">integrated circuits</span></div>
+<div class="gb"><div><h4>Remember</h4><ul>
+<li>Statements mix <b>English-like phrases and mathematical terms</b>, with syntax and semantics.</li>
+<li><b>Machine-independent</b>: they don't reflect the machine code of any one computer.</li>
+<li><b>Procedural</b>: a procedure is a sequence of steps performed in a particular order.</li>
+<li><b>Modular and structured</b>: subroutines are independent, reusable, modifiable blocks that return to where they were called.</li>
+<li>Translated by a <b>compiler or interpreter</b>. Easier to learn, fewer bugs, reusable code, but slower than low-level.</li></ul></div>
+<div><h4>Key words</h4><div class="kw"><span class="chip">procedure</span><span class="chip">subroutine</span><span class="chip">modular</span><span class="chip">structured</span><span class="chip">nesting</span></div>
+<dl class="pc"><div><b>Languages</b>COBOL (business) · FORTRAN (scientific) · PASCAL and BASIC (multipurpose)</div><div><b>Translator</b>compiler or interpreter</div><div><b>Textbook</b>pp. 94, 98, 99</div></dl></div></div>
+</article>
+
+<article class="box gcard" id="g4" style="--c:var(--g4);--t:var(--g4t)">
+<div class="gh"><span class="n">4GL</span><div><h3>Fourth generation languages</h3><p class="tg">Ask for the result, not the recipe.</p></div><span class="chip hw">microprocessors</span></div>
+<div class="g4split">
+<div><h4>Data and markup (p. 100)</h4><ul>
+<li><b>Even more human-like</b>, programmer-friendly, with a GUI and drag and drop.</li>
+<li><b>Non-procedural</b>: you say <b>what</b> to do, not <b>how</b>. Mainly used to retrieve and format data for reports.</li>
+<li><b>Database management:</b> query languages (SQL, <i>SELECT … FROM</i>), report writers, application generators.</li>
+<li><b>Markup (HTML):</b> declarative, tags between &lt; &gt;. They structure and present data but are <b>not programming languages in the strict sense</b>: no routines, no logical operations.</li></ul></div>
+<div><h4>Higher abstraction (p. 102)</h4><ul>
+<li><b>Object-oriented:</b> built around objects and their interactions, not actions. Object, class, inheritance, instance, method.</li>
+<li><b>Encapsulation:</b> all the data of an object kept together. <b>Abstraction:</b> spotting common patterns, so there is less to memorise.</li>
+<li><b>Visual languages:</b> a GUI with windows, icons and menus, so you don't have to write syntax. They use an IDE, and some are hybrid (Visual Basic).</li></ul>
+<p class="p">KEY WORDS · SQL · HTML · tags · report writer · application generator · class · instance · IDE</p></div>
+</div>
+</article>
+</div></div></section>
+
+<style>
+.tw{overflow-x:auto;border-radius:12px}table.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:860px;background:var(--card)}
+.cmp th,.cmp td{padding:11px 13px;text-align:left;vertical-align:top;font-size:15px;line-height:1.4;border-bottom:2px solid var(--ink);border-right:2px solid var(--ink)}.cmp tr>*:last-child{border-right:0}.cmp tr:last-child>*{border-bottom:0}
+.cmp thead th{font:800 22px/1 var(--d);color:#fff;border-bottom:2.5px solid var(--ink)}.cmp thead th small{display:block;font:600 12px/1.3 var(--m);margin-top:5px;opacity:.95}
+.cmp thead th:nth-child(2){background:var(--g1)}.cmp thead th:nth-child(3){background:var(--g2);color:var(--ink)}.cmp thead th:nth-child(4){background:var(--g3)}.cmp thead th:nth-child(5){background:var(--g4)}
+.cmp tbody th{font:600 13px/1.3 var(--m);text-transform:uppercase;letter-spacing:.04em;background:var(--paper);width:150px;position:sticky;left:0}.cmp thead th:first-child{background:var(--paper);position:sticky;left:0}
+.cmp td.yes{background:var(--g1t)}.cmp td.no{background:var(--g3t)}.cmp td b{font-weight:700}
+.hint{font:500 14px/1.4 var(--m);color:var(--mute);margin-top:12px}
+</style>
+<section class="sec" id="compare"><div class="wrap">
+<h2>Side by side</h2>
+<p class="lead">Read across a row to see what changes from one generation to the next. Scroll sideways on a phone.</p>
+<div class="box tw"><table class="cmp">
+<thead><tr><th></th><th>1GL<small>Machine language</small></th><th>2GL<small>Assembly</small></th><th>3GL<small>High-level, procedural</small></th><th>4GL<small>Data, markup, objects, visual</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">Hardware</th><td>vacuum tubes</td><td>transistor-based computers</td><td>integrated circuits</td><td>microprocessors</td></tr>
+<tr><th scope="row">Written as</th><td>0s and 1s: operation code + operand</td><td>mnemonics (<i>add, load, store</i>) + symbolic operands (<i>num1, sum</i>)</td><td>statements: English-like phrases + mathematical terms</td><td>queries (<i>SELECT … FROM</i>), tags (&lt; &gt;), objects, windows and icons</td></tr>
+<tr><th scope="row">Translator</th><td>none: the CPU runs it directly</td><td>assembler (1 line = 1 machine instruction)</td><td>compiler or interpreter</td><td>a database system or a browser; application generators produce code</td></tr>
+<tr><th scope="row">Machine-dependent?</th><td class="yes"><b>Yes</b></td><td class="yes"><b>Yes</b></td><td class="no"><b>No</b></td><td class="no"><b>No</b> (one step further from the hardware)</td></tr>
+<tr><th scope="row">The programmer says</th><td>every CPU operation, in bits</td><td>every CPU operation, by name</td><td><b>how</b>: the steps in order (procedures, subroutines)</td><td><b>what</b>: the result wanted (non-procedural); or the objects involved (OOP)</td></tr>
+<tr><th scope="row">Examples</th><td>binary machine code</td><td>assembly code for a given CPU</td><td>COBOL (business), FORTRAN (scientific), PASCAL, BASIC</td><td>SQL, report writers, application generators, HTML, object-oriented (first: Simula, 1965), Visual Basic</td></tr>
+<tr><th scope="row">Good news</th><td>fast, no translation</td><td>more readable, less error-prone than 1GL; compact, fast code</td><td>easy to learn and use, reusable code, fewer bugs</td><td>easy to learn and use, quick to get results from data</td></tr>
+<tr><th scope="row">Bad news</th><td>almost unreadable; rewrite for each machine</td><td>still machine-dependent; harder than high-level languages</td><td>slower than low-level languages; spaghetti code if not structured</td><td>markup can't run routines or logic; each family does one job</td></tr>
+</tbody></table></div>
+<p class="hint">Red cells = tied to one type of machine. Green cells = not tied.</p>
+</div></section>
+
+<style>
+.mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px}.mx{padding:16px 18px;background:var(--card)}.mx .vs{font:600 13px/1.2 var(--m);margin-bottom:8px}.mx .vs span{background:var(--g1t);border:2px solid var(--ink);border-radius:6px;padding:3px 7px}.mx .vs span+span{background:var(--g3t)}.mx h3{font-size:21px;margin-bottom:6px}.mx p{font-size:15.5px}
+</style>
+<section class="sec" id="mixups"><div class="wrap">
+<h2>Mix-ups to avoid</h2>
+<p class="lead">The pairs that students confuse most often.</p>
+<div class="mix">
+<div class="box mx"><div class="vs"><span>1GL</span> <span>2GL</span></div><h3>Machine language is not assembly</h3><p>Machine language is only 0s and 1s. Assembly gives them names (mnemonics). An assembler turns each assembly line into one machine instruction.</p></div>
+<div class="box mx"><div class="vs"><span>"old"</span> <span>still used</span></div><h3>Low-level doesn't mean dead</h3><p>Assembly is still used for compact, fast code and for system software such as operating systems and drivers.</p></div>
+<div class="box mx"><div class="vs"><span>3GL: how</span> <span>4GL: what</span></div><h3>Procedural or non-procedural?</h3><p>In a procedural language you write the steps in order. In a 4GL you describe the result (<i>SELECT name FROM students WHERE age &gt; 18</i>) and the system finds the way.</p></div>
+<div class="box mx"><div class="vs"><span>HTML</span> <span>programming?</span></div><h3>Markup is not programming (strictly)</h3><p>HTML is declarative: tags say how text is structured and shown. It runs no routines and does no logical operations.</p></div>
+<div class="box mx"><div class="vs"><span>compiler</span> <span>interpreter</span></div><h3>Whole program or line by line</h3><p>A compiler converts the whole program at once into an object file, then a linker makes the executable. An interpreter converts and runs one line at a time.</p></div>
+<div class="box mx"><div class="vs"><span>4GL</span> <span>higher abstraction</span></div><h3>Objects and visual are 4GL too</h3><p>The book puts object-oriented and visual languages in the fourth generation, as "higher abstraction" languages.</p></div>
+</div></div></section>
+
+<style>
+.pt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.pt button{border:2.5px solid var(--ink);background:var(--card);border-radius:10px;padding:10px 16px;font:700 16px/1 var(--d);box-shadow:3px 3px 0 var(--ink)}.pt button[aria-selected=true]{background:var(--ink);color:#fff;transform:translate(3px,3px);box-shadow:none}
+.score{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;font:600 13px/1 var(--m)}.score .chip b{color:var(--g4)}
+.game{padding:20px;min-height:300px}.game h3{font-size:25px;margin-bottom:6px}.game .sub{color:var(--mute);margin-bottom:16px;max-width:62ch}
+.pool{display:flex;gap:8px;flex-wrap:wrap;min-height:52px;padding:10px;border:2.5px dashed var(--ink);border-radius:10px;background:var(--paper);margin-bottom:14px}
+.pill{border:2.5px solid var(--ink);background:var(--card);border-radius:10px;padding:9px 12px;font:600 15px/1.2 var(--b);box-shadow:2px 2px 0 var(--ink);text-align:left}.pill.sel{background:var(--g2);transform:translate(2px,2px);box-shadow:none}.pill.bad{animation:shake .35s;background:var(--g1t)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.bkt{border:2.5px solid var(--ink);border-radius:10px;min-height:150px;background:var(--t);padding:0;text-align:left;display:flex;flex-direction:column}.bkt>b{font:800 22px/1 var(--d);padding:9px 11px;border-bottom:2.5px solid var(--ink);background:var(--c);color:var(--fg,#fff);border-radius:7px 7px 0 0}.bkt>b small{display:block;font:600 11.5px/1.3 var(--m);margin-top:4px}.bkt .in{display:flex;flex-direction:column;gap:6px;padding:8px}.bkt .pill{box-shadow:none;font-size:14px;padding:7px 9px;cursor:default;background:var(--card)}.bkt.over{outline:3px solid var(--ink)}
+.bkt[data-g="1"]{--c:var(--g1);--t:var(--g1t)}.bkt[data-g="2"]{--c:var(--g2);--t:var(--g2t);--fg:var(--ink)}.bkt[data-g="3"]{--c:var(--g3);--t:var(--g3t)}.bkt[data-g="4"]{--c:var(--g4);--t:var(--g4t)}
+.opts{display:grid;gap:10px;margin:14px 0}.opts .pill{padding:12px 14px;font-size:16px}.opts .pill.ok{background:var(--g3t);border-color:var(--ink)}.opts .pill.no{background:var(--g1t)}
+.fb{min-height:48px;margin:10px 0;padding:10px 13px;border:2.5px solid var(--ink);border-radius:10px;background:var(--paper);font-size:15.5px}.fb.good{background:var(--g3t)}.fb.bad{background:var(--g1t)}
+.prog{height:12px;border:2.5px solid var(--ink);border-radius:8px;background:var(--card);margin-bottom:16px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--g4);transition:width .25s}
+.gbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.gbtns .pill{text-align:center;font:800 20px/1 var(--d);padding:14px 6px}.gbtns .pill[data-g="1"]{background:var(--g1);color:#fff}.gbtns .pill[data-g="2"]{background:var(--g2)}.gbtns .pill[data-g="3"]{background:var(--g3);color:#fff}.gbtns .pill[data-g="4"]{background:var(--g4);color:#fff}.gbtns .pill:disabled{opacity:.45;cursor:default}
+.mcode{font:500 17px/1.7 var(--m);background:var(--ink);color:#EAF1F8;border-radius:10px;padding:14px 16px;white-space:pre;overflow-x:auto;margin:12px 0}
+.res{display:grid;gap:10px;margin:14px 0}.res .row{display:grid;grid-template-columns:46px 1fr 50px;gap:10px;align-items:center;font:600 14px/1 var(--m)}.res .bar{height:16px;border:2.5px solid var(--ink);border-radius:6px;background:var(--card);overflow:hidden}.res .bar i{display:block;height:100%;background:var(--c)}
+.big{font:800 clamp(40px,8vw,64px)/1 var(--d)}
+@media (max-width:700px){.bk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="sec" id="play"><div class="wrap">
+<h2>Play</h2>
+<p class="lead">Four quick games. Everything comes from pages 94 to 103, so no outside knowledge is needed. Your best scores stay on this device.</p>
+<div class="pt" role="tablist" aria-label="Activities">
+<button role="tab" data-a="sort" aria-selected="true">Sort it</button><button role="tab" data-a="mystery" aria-selected="false">Mystery code</button><button role="tab" data-a="odd" aria-selected="false">Odd one out</button><button role="tab" data-a="quiz" aria-selected="false">Quiz</button>
+</div>
+<div class="score" id="score"></div>
+<div class="box game" id="game" aria-live="polite"></div>
+</div></section>
+
+<style>.foot{margin-top:60px;border-top:2.5px solid var(--ink);background:var(--card);padding:20px 0 30px;font-size:14.5px;color:var(--mute)}.foot p+p{margin-top:6px}</style>
+<footer class="foot"><div class="wrap">
+<p><b>Source:</b> <i>Bit by Bit</i>, Unit 3.1, pp. 94 to 103 (generations 1 to 4; 5th and 6th are not covered here).</p>
+<p>The code samples are short illustrations. The machine-language example is invented to show the structure (a 4-bit operation code and an 8-bit operand): real CPUs use different codes, which is exactly why machine language is machine-dependent.</p>
+</div></footer>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const COL={1:'var(--g1)',2:'var(--g2)',3:'var(--g3)',4:'var(--g4)'},TINT={1:'var(--g1t)',2:'var(--g2t)',3:'var(--g3t)',4:'var(--g4t)'};
+const NAME={1:'Machine language',2:'Assembly',3:'High-level procedural',4:'Fourth generation'};
+
+/* ---------- hero demo ---------- */
+const FACTS={
+1:{t:'Machine language',g:'Speak CPU.',f:[['Hardware','Vacuum tubes, 1940s'],['Translator','None: the CPU runs it directly'],['Runs on another machine?','No: machine-dependent']],m:1},
+2:{t:'Assembly language',g:'Nicknames for bits.',f:[['Hardware','Transistor-based computers, 1950s'],['Translator','Assembler: one line, one machine instruction'],['Runs on another machine?','No: machine-dependent']],m:2},
+3:{t:'High-level procedural',g:'Write sentences, run anywhere.',f:[['Hardware','Integrated circuits'],['Translator','Compiler or interpreter'],['Runs on another machine?','Yes: not tied to any machine code']],m:3},
+4:{t:'Fourth generation',g:'Ask for the result, not the recipe.',f:[['Hardware','Microprocessors'],['Translator','A database system or a browser; application generators produce code'],['Runs on another machine?','Yes: one step further from the hardware']],m:4}};
+let demoG=1,fourth='sql';
+function demoCode(g){
+ if(g===1)return `<div class="codelabel">MACHINE LANGUAGE · INVENTED EXAMPLE</div>
+<div class="code" id="c1"><div><span class="o">0001</span> <span class="a">00000001</span><span class="dec">← LOAD  num1</span></div><div><span class="o">0010</span> <span class="a">00000010</span><span class="dec">← ADD   num2</span></div><div><span class="o">0011</span> <span class="a">00000011</span><span class="dec">← STORE sum</span></div></div>
+<p class="cap"><b style="color:#C0262B">Red</b> = operation code (the action). <b style="color:#2A6FB0">Blue</b> = operand (a memory address). Nothing else exists here: only bits.</p>
+<p style="margin-top:12px"><button class="btn" id="decode">Decode the bits</button></p>`;
+ if(g===2)return `<div class="codelabel">ASSEMBLY LANGUAGE</div>
+<div class="code"><div><span class="k">LOAD</span>  <span class="s">num1</span></div><div><span class="k">ADD</span>   <span class="s">num2</span></div><div><span class="k">STORE</span> <span class="s">sum</span></div></div>
+<div class="arrowrow">↓ assembler: each line becomes one machine instruction</div>
+<div class="code" style="opacity:.78"><div><span class="o">0001</span> <span class="a">00000001</span></div><div><span class="o">0010</span> <span class="a">00000010</span></div><div><span class="o">0011</span> <span class="a">00000011</span></div></div>
+<p class="cap"><b>Mnemonics</b> (<span style="color:#9A6200;font-weight:700">add, load, store</span>) and <b>symbolic operands</b> (<span style="color:#0C7C6D;font-weight:700">num1, num2, sum</span>). Still three lines, but a human can read them.</p>`;
+ if(g===3)return `<div class="codelabel">PASCAL · MULTIPURPOSE</div>
+<div class="code"><span class="s">sum</span> := <span class="s">num1</span> + <span class="s">num2</span>;</div>
+<div class="codelabel">COBOL · BUSINESS</div>
+<div class="code"><span class="k">ADD</span> num1 <span class="k">TO</span> num2 <span class="k">GIVING</span> sum.</div>
+<p class="cap">One statement: English-like words and mathematical terms. A <b>compiler or interpreter</b> turns it into machine code, and the same source can run on any machine.</p>`;
+ const sub={sql:`<div class="codelabel">QUERY LANGUAGE · SQL</div><div class="code"><span class="q">SELECT</span> num1 + num2 <span class="q">AS</span> sum <span class="q">FROM</span> numbers;
+<span class="q">SELECT</span> name <span class="q">FROM</span> students <span class="q">WHERE</span> age &gt; 18;</div><p class="cap">You ask for the <b>result</b> and the database decides how to get it. The second line is the book's example: all the names of the students over 18.</p>`,
+ html:`<div class="codelabel">MARKUP LANGUAGE · HTML</div><div class="code"><span class="t">&lt;p&gt;</span>Hello, <span class="t">&lt;b&gt;</span>world<span class="t">&lt;/b&gt;</span>!<span class="t">&lt;br&gt;</span>
+<span class="t">&lt;i&gt;</span>Tags<span class="t">&lt;/i&gt;</span> sit between &lt; and &gt;.<span class="t">&lt;/p&gt;</span></div><p class="cap">Tags say how text is structured and shown (<b>bold</b>, <i>italics</i>, line break). Markup runs <b>no routines</b> and does <b>no logic</b>, so it is not a programming language in the strict sense.</p>`,
+ oop:`<div class="codelabel">OBJECT-ORIENTED · ILLUSTRATION</div><div class="code"><span class="c"># the class Car describes every car</span>
+car1 = Car()        <span class="c"># an instance of the class</span>
+car1.<span class="k">moveForward</span>()  <span class="c"># a method: what the object can do</span></div><p class="cap">The program is built around <b>objects</b> (a car) that belong to a <b>class</b> (vehicle). An <b>instance</b> is the actual object at run time; <b>methods</b> are what it can do.</p>`,
+ vis:`<div class="codelabel">VISUAL LANGUAGE · BLOCKS ON A GUI</div><div class="blocks"><div class="blk e">when the start button is clicked</div><div class="blk m">move forward</div><div class="blk t">turn right</div></div><p class="cap">You build the program with <b>windows, icons and menus</b>, so there is no syntax to write. An <b>IDE</b> helps, for example by highlighting errors.</p>`};
+ const chips=[['sql','SQL'],['html','HTML'],['oop','Objects'],['vis','Visual']].map(([k,l])=>`<button class="chip" data-s="${k}" aria-pressed="${k===fourth}">${l}</button>`).join('');
+ return `<div class="subtabs">${chips}</div>${sub[fourth]}`;
+}
+function renderDemo(){
+ const f=FACTS[demoG];
+ $$('.tab').forEach(t=>t.setAttribute('aria-selected',+t.dataset.g===demoG));
+ $('#demoBody').innerHTML=demoCode(demoG);
+ const side=$('#demoSide');side.style.setProperty('--tint',TINT[demoG]);side.style.setProperty('--c',COL[demoG]);
+ side.innerHTML=`<h3>${f.t}</h3><p class="tagline">${f.g}</p><dl class="facts">${f.f.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}<div><dt>Friendly to humans</dt><dd><div class="meter">${[1,2,3,4].map(i=>`<i class="${i<=f.m?'on':''}"></i>`).join('')}</div></dd></div></dl>`;
+}
+$('#demo').addEventListener('click',e=>{
+ const t=e.target.closest('.tab');if(t){demoG=+t.dataset.g;renderDemo();return}
+ const s=e.target.closest('[data-s]');if(s){fourth=s.dataset.s;renderDemo();return}
+ if(e.target.id==='decode'){const c=$('#c1');c.classList.toggle('decoded');e.target.textContent=c.classList.contains('decoded')?'Hide the meaning':'Decode the bits'}
+});
+
+/* ---------- scores ---------- */
+let best={};try{best=JSON.parse(localStorage.getItem('gen14')||'{}')}catch(e){}
+const MAX={sort:16,mystery:8,odd:6,quiz:10};
+function saveBest(k,v){if(!(best[k]>=v)){best[k]=v;try{localStorage.setItem('gen14',JSON.stringify(best))}catch(e){}}drawScore()}
+function drawScore(){$('#score').innerHTML=[['sort','Sort it'],['mystery','Mystery code'],['odd','Odd one out'],['quiz','Quiz']].map(([k,l])=>`<span class="chip">${l} best: <b>${best[k]!=null?best[k]+'/'+MAX[k]:'–'}</b></span>`).join('')}
+let act='sort';
+const G=$('#game');
+$$('.pt button').forEach(b=>b.addEventListener('click',()=>{act=b.dataset.a;$$('.pt button').forEach(x=>x.setAttribute('aria-selected',x===b));start()}));
+function start(){({sort:gSort,mystery:gMystery,odd:gOdd,quiz:gQuiz})[act]()}
+
+/* ---------- 1. Sort it ---------- */
+const SORT=[
+['Vacuum tubes',1],['Operation code + operand',1],['Only 0s and 1s',1],['The CPU runs it directly, no translation',1],
+['Mnemonics: add, load, store',2],['Assembler',2],['Transistor-based computers',2],['Symbolic operands: num1, num2, sum',2],
+['COBOL (business)',3],['Subroutines and modules',3],['A sequence of steps in a particular order',3],['Structured programming',3],
+['SQL queries',4],['HTML tags',4],['Say what you want, not how',4],['Drag and drop on a GUI',4]];
+function gSort(){
+ let items=shuffle(SORT.map((x,i)=>({t:x[0],g:x[1],id:i}))),placed={1:[],2:[],3:[],4:[]},sel=null,miss=0,done=0;
+ const draw=()=>{
+  G.innerHTML=`<h3>Sort it</h3><p class="sub">Tap a card, then tap the generation it belongs to (or drag it). Wrong guesses cost a point.</p>
+  <div class="pool" id="pool">${items.map(i=>`<button class="pill ${sel===i.id?'sel':''}" draggable="true" data-id="${i.id}">${i.t}</button>`).join('')||'<b>All sorted!</b>'}</div>
+  <div class="bk">${[1,2,3,4].map(g=>`<div class="bkt" data-g="${g}" tabindex="0" role="button" aria-label="Put the selected card in ${g}GL"><b>${g}GL<small>${NAME[g]}</small></b><div class="in">${placed[g].map(i=>`<span class="pill">${i.t}</span>`).join('')}</div></div>`).join('')}</div>
+  <div class="fb" id="fb">${done===16?`Finished: <b>${Math.max(0,16-miss)}/16</b> (${miss} wrong guess${miss===1?'':'es'}). <button class="btn" id="again">Play again</button>`:`Cards left: ${items.length}. Wrong guesses: ${miss}.`}</div>`;
+ };
+ const put=(id,g)=>{const it=items.find(i=>i.id===id);if(!it)return;
+  if(it.g===g){items=items.filter(i=>i!==it);placed[g].push(it);sel=null;done++;draw();if(done===16)saveBest('sort',Math.max(0,16-miss))}
+  else{miss++;sel=null;draw();const p=$(`[data-id="${id}"]`);p&&p.classList.add('bad');const fb=$('#fb');fb.className='fb bad';fb.innerHTML=`Not ${g}GL. Hint: think about <b>${['','the hardware and the bits','names for the bits','steps and structure','what you want, or tags and queries'][it.g]}</b>.`}};
+ draw();
+ G.onclick=e=>{if(e.target.id==='again')return gSort();
+  const p=e.target.closest('#pool .pill');if(p){sel=+p.dataset.id;draw();return}
+  const b=e.target.closest('.bkt');if(b&&sel!=null)put(sel,+b.dataset.g)};
+ G.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('bkt')&&sel!=null){e.preventDefault();put(sel,+e.target.dataset.g)}};
+ G.ondragstart=e=>{const p=e.target.closest('#pool .pill');if(p){e.dataTransfer.setData('text/plain',p.dataset.id)}};
+ G.ondragover=e=>{if(e.target.closest('.bkt'))e.preventDefault()};
+ G.ondrop=e=>{const b=e.target.closest('.bkt');if(b){e.preventDefault();put(+e.dataTransfer.getData('text/plain'),+b.dataset.g)}};
+}
+
+/* ---------- 2. Mystery code ---------- */
+const MYS=[
+['0001 00000001\n0010 00000010\n0011 00000011',1,'Only 0s and 1s, split into an operation code and an operand: machine language.'],
+['LOAD  num1\nADD   num2\nSTORE sum',2,'Mnemonics (load, add, store) and symbolic operands (num1, num2, sum): assembly language.'],
+['mov ecx, ebx\nmov esp, edx',2,'Short mnemonics (mov) with register names: assembly. An assembler turns each line into one machine instruction.'],
+['sum := num1 + num2;',3,'An English-like, mathematical statement, machine-independent: a high-level procedural language (here Pascal).'],
+['ADD num1 TO num2 GIVING sum.',3,'English-like words: COBOL, a high-level procedural language used for business systems.'],
+['for i := 1 to 10 do\n  writeln(i);',3,'Steps given in order, with a loop: procedural, third generation (Pascal-style).'],
+['SELECT name FROM students WHERE age > 18;',4,'You describe the result you want, not how to get it: a query language (SQL), fourth generation.'],
+['<p>Hello, <b>world</b>!</p>',4,'Tags between < >: a markup language (HTML). Fourth generation, though not a programming language in the strict sense.'],
+['car1.moveForward();',4,'An object and its method: object-oriented, a higher-abstraction fourth generation language.']];
+function gMystery(){
+ const rounds=shuffle(MYS).slice(0,8);let i=0,score=0,answered=false;
+ const draw=()=>{
+  if(i>=8){G.innerHTML=`<h3>Mystery code</h3><p class="big">${score}/8</p><p class="sub">${score===8?'Perfect.':score>=6?'Strong. Check the ones you missed in the cheat sheet.':'Go back to the cheat sheet, then try again.'}</p><button class="btn" id="again">Play again</button>`;saveBest('mystery',score);return}
+  const r=rounds[i];answered=false;
+  G.innerHTML=`<div class="prog"><i style="width:${i/8*100}%"></i></div><h3>Which generation is this code?</h3><p class="sub">Round ${i+1} of 8</p><div class="mcode" id="mc"></div>
+  <div class="gbtns">${[1,2,3,4].map(g=>`<button class="pill" data-g="${g}">${g}GL</button>`).join('')}</div><div class="fb" id="fb">Pick a generation.</div>`;
+  $('#mc').textContent=r[0];
+ };
+ draw();
+ G.onclick=e=>{if(e.target.id==='again')return gMystery();
+  if(e.target.id==='next'){i++;return draw()}
+  const b=e.target.closest('.gbtns .pill');if(!b||answered)return;answered=true;const r=rounds[i],ok=+b.dataset.g===r[1];if(ok)score++;
+  $$('.gbtns .pill').forEach(x=>x.disabled=true);
+  const fb=$('#fb');fb.className='fb '+(ok?'good':'bad');fb.innerHTML=`<b>${ok?'Correct.':'It is '+r[1]+'GL.'}</b> ${r[2].replace(/</g,'&lt;')} <button class="btn" id="next" style="margin-left:6px">${i===7?'See score':'Next'}</button>`;$('#next').focus()};
+ G.ondragstart=G.ondragover=G.ondrop=G.onkeydown=null;
+}
+
+/* ---------- 3. Odd one out ---------- */
+const ODD=[
+[['Mnemonics','Assembler','Symbolic operands','Vacuum tubes'],3,'The first three belong to 2GL (assembly). Vacuum tubes belong to the 1GL era.'],
+[['COBOL','FORTRAN','PASCAL','SQL'],3,'COBOL, FORTRAN and PASCAL are 3GL procedural languages. SQL is a 4GL query language.'],
+[['SQL','Report writers','Application generators','Subroutines'],3,'The first three are database management languages (4GL). Subroutines belong to modular programming (3GL).'],
+[['Binary digits','Operation code','Operand','Mnemonics'],3,'The first three describe machine language (1GL). Mnemonics belong to assembly (2GL).'],
+[['Modular programming','Procedures','Structured programming','Drag and drop'],3,'The first three are 3GL ideas. Drag and drop with a GUI is typical of the fourth generation.'],
+[['Encapsulation','Inheritance','Class','Assembler'],3,'The first three are object-oriented ideas (higher abstraction 4GL). An assembler translates 2GL.']];
+function gOdd(){
+ const rounds=shuffle(ODD).map(r=>{const o=r[0].map((t,k)=>({t,odd:k===r[1]}));return[shuffle(o),r[2]]});let i=0,score=0,answered=false;
+ const draw=()=>{
+  if(i>=6){G.innerHTML=`<h3>Odd one out</h3><p class="big">${score}/6</p><p class="sub">${score===6?'Perfect.':'Read the explanations in the cheat sheet and try again.'}</p><button class="btn" id="again">Play again</button>`;saveBest('odd',score);return}
+  answered=false;
+  G.innerHTML=`<div class="prog"><i style="width:${i/6*100}%"></i></div><h3>Which one doesn't belong?</h3><p class="sub">Three of these go together. Tap the intruder. Round ${i+1} of 6.</p>
+  <div class="opts">${rounds[i][0].map((o,k)=>`<button class="pill" data-k="${k}">${o.t}</button>`).join('')}</div><div class="fb" id="fb">Pick one.</div>`;
+ };
+ draw();
+ G.onclick=e=>{if(e.target.id==='again')return gOdd();
+  if(e.target.id==='next'){i++;return draw()}
+  const b=e.target.closest('.opts .pill');if(!b||answered)return;answered=true;const o=rounds[i][0][+b.dataset.k];if(o.odd)score++;
+  $$('.opts .pill').forEach((x,k)=>{x.disabled=true;x.classList.add(rounds[i][0][k].odd?'ok':(x===b?'no':''))});
+  const fb=$('#fb');fb.className='fb '+(o.odd?'good':'bad');fb.innerHTML=`<b>${o.odd?'Yes.':'Not that one.'}</b> ${rounds[i][1]} <button class="btn" id="next" style="margin-left:6px">${i===5?'See score':'Next'}</button>`;$('#next').focus()};
+ G.ondragstart=G.ondragover=G.ondrop=G.onkeydown=null;
+}
+
+/* ---------- 4. Quiz ---------- */
+const QZ=[
+[1,'What are the two parts of a machine-language instruction?',['Operation code and operand','Label and comment','Mnemonic and symbol','Source code and object code'],0,'The operation code says what to do; the operand is the memory address it works on (p. 96).'],
+[1,'Why is machine language called machine-dependent?',['It needs a special printer','A program written for one type of machine must be rewritten for another','Only machines can write it','It is translated by an interpreter'],1,'Machine code is tied to one type of computer, so the program has to be rewritten for another (p. 96).'],
+[2,'Which of these are mnemonics?',['add, load, store','num1, num2, sum','0001, 0010, 0011','COBOL, FORTRAN'],0,'Mnemonics are memory aids for operation codes. Num1, num2 and sum are symbolic operands (p. 96).'],
+[2,'What does an assembler do?',['Runs a program line by line','Translates assembly into machine code, one instruction for one instruction','Draws flowcharts','Connects a program to a database'],1,'An assembler translates assembly language into machine code (p. 94).'],
+[2,'Why is assembly still used today?',['It is the easiest language','It makes compact, fast code and is needed for system software such as operating systems and drivers','It is machine-independent','It needs no translation'],1,'Assembly creates compact, fast code, and it is still needed for operating systems and drivers (p. 96).'],
+[3,'What does "procedural" mean?',['Written as a sequence of steps performed in a particular order','Written only for databases','Describing only the result you want','Written in binary'],0,'A procedure is a sequence of steps performed in a particular order (p. 98).'],
+[3,'COBOL was created mainly for…',['business systems','scientific calculations','web pages','database queries'],0,'COBOL is used to create business systems; FORTRAN is scientific; PASCAL and BASIC are multipurpose (p. 98).'],
+[3,'What is a subroutine?',['An independent, modifiable section of a program that can be added at any point','A kind of translator','A memory address','A web page tag'],0,'Subroutines are independent sections of a program, built so that after they run, control goes back to the next instruction (p. 98).'],
+[3,'Which translator converts the whole program at once into an object file?',['Compiler','Interpreter','Assembler','Browser'],0,'A compiler converts the whole program at once; a linker then makes the executable. An interpreter works line by line (p. 94).'],
+[4,'Fourth generation languages are non-procedural. This means you specify…',['what to do, not how to do it','every step, in order','only the hardware','only the colours'],0,'Non-procedural languages say what to do, not how (p. 100).'],
+[4,'Which statement about markup languages is correct?',['They run repetitive operations','They are declarative: they describe how data is structured and displayed','They are the same as machine language','They translate assembly'],1,'Markup languages such as HTML are declarative and run no routines or logical operations (p. 100).'],
+[4,'A report writer belongs to which group?',['Database management languages','Markup languages','Machine languages','Assemblers'],0,'Report writers format information from a database; they are one of the database management languages (p. 100).'],
+[4,'In object-oriented programming, what is encapsulation?',['Keeping all the data about an object together','Translating code line by line','Writing code in binary','Deleting a class'],0,'Encapsulation keeps all the data about the object together (p. 102).'],
+[4,'What is the main advantage of visual programming languages?',['They run faster than machine code','You don\'t have to write syntax: you use a GUI with windows, icons and menus','They need no IDE','They work only on phones'],1,'With a GUI of windows, icons and menus it is no longer necessary to write the program using syntax (p. 102).']];
+function gQuiz(){
+ const qs=shuffle(QZ).slice(0,10).map(q=>{const o=q[2].map((t,k)=>({t,ok:k===q[3]}));return{g:q[0],q:q[1],o:shuffle(o),e:q[4]}});
+ let i=0,score=0,answered=false;const by={1:[0,0],2:[0,0],3:[0,0],4:[0,0]};
+ const draw=()=>{
+  if(i>=10){
+   G.innerHTML=`<h3>Quiz</h3><p class="big">${score}/10</p><p class="sub">Your score by generation. Revise the shortest bar first.</p><div class="res">${[1,2,3,4].map(g=>{const[a,b]=by[g];return`<div class="row" style="--c:${COL[g]}"><span>${g}GL</span><div class="bar"><i style="width:${b?a/b*100:0}%"></i></div><span>${b?a+'/'+b:'–'}</span></div>`}).join('')}</div><button class="btn" id="again">Play again</button>`;saveBest('quiz',score);return}
+  const q=qs[i];answered=false;
+  G.innerHTML=`<div class="prog"><i style="width:${i/10*100}%"></i></div><p class="chip" style="background:${TINT[q.g]}">${q.g}GL · question ${i+1} of 10</p><h3 style="margin-top:12px">${q.q}</h3><div class="opts">${q.o.map((o,k)=>`<button class="pill" data-k="${k}">${o.t}</button>`).join('')}</div><div class="fb" id="fb">Choose an answer.</div>`;
+ };
+ draw();
+ G.onclick=e=>{if(e.target.id==='again')return gQuiz();
+  if(e.target.id==='next'){i++;return draw()}
+  const b=e.target.closest('.opts .pill');if(!b||answered)return;answered=true;const q=qs[i],o=q.o[+b.dataset.k];by[q.g][1]++;if(o.ok){score++;by[q.g][0]++}
+  $$('.opts .pill').forEach((x,k)=>{x.disabled=true;if(q.o[k].ok)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+  const fb=$('#fb');fb.className='fb '+(o.ok?'good':'bad');fb.innerHTML=`<b>${o.ok?'Correct.':'Not quite.'}</b> ${q.e} <button class="btn" id="next" style="margin-left:6px">${i===9?'See score':'Next'}</button>`;$('#next').focus()};
+ G.ondragstart=G.ondragover=G.ondrop=G.onkeydown=null;
+}
+
+/* ---------- boot ---------- */
+function boot(d){
+ if(d&&d.demoG)demoG=d.demoG;if(d&&d.act)act=d.act;
+ $$('.pt button').forEach(x=>x.setAttribute('aria-selected',x.dataset.a===act));
+ renderDemo();drawScore();start();
+ try{window.claude?.hot?.snapshot(()=>({demoG,act}))}catch(e){}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
