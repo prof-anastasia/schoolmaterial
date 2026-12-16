@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verb patterns – holiday departures</title>
+<meta name="claude:search" content="An interactive classroom board for revising English verb patterns: verb + -ing, verb + to-infinitive, verbs with both forms and verbs that change meaning. Students sort verbs, fill gaps in holiday-themed sentences and spot mistakes, with Italian translations and a two-team scoreboard. Styled like an airport departures board for an interactive whiteboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9eef3;--ink:#14181f;--board:#171b22;--board2:#232933;--yel:#ffd23f;--ing:#14b8a6;--to:#f97316;--same:#8b5cf6;--diff:#e11d48;--ok:#16a34a;--bad:#dc2626;--mute:#5b6573}
+:root[data-theme=dark]{--bg:#0e1116;--ink:#eef1f5;--mute:#9aa4b2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1116;--ink:#eef1f5;--mute:#9aa4b2}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:48px}
+button:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+.c{font-family:"Barlow Condensed",Barlow,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--board);color:#fff;padding:10px clamp(12px,2vw,28px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+header h1{margin:0;font-size:clamp(26px,3vw,40px);line-height:1.05;color:var(--yel);letter-spacing:.02em}
+nav{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 auto}
+nav button{white-space:nowrap}
+nav button{background:var(--board2);color:#dfe4ea;padding:8px 18px;font-size:20px;font-weight:600}
+nav button[aria-selected=true]{background:var(--yel);color:#111}
+.teams{display:flex;gap:10px;align-items:center}
+.team{display:flex;align-items:center;gap:6px;background:var(--board2);border-radius:12px;padding:4px 6px 4px 12px;border:3px solid transparent}
+.team.on{border-color:var(--yel)}
+.team b{font-size:30px;min-width:1.4em;text-align:center;color:var(--yel)}
+.team span{font-weight:600;cursor:pointer}
+.team button{min-height:40px;width:40px;background:#39414e;color:#fff;font-size:22px;padding:0}
+.tool{background:var(--board2);color:#fff;padding:0 14px;font-size:16px}
+</style>
+<header>
+  <h1 class="c">✈ VERB PATTERNS</h1>
+  <nav role="tablist" id="nav">
+    <button data-v="revise" aria-selected="true">Revise</button>
+    <button data-v="rand">🎲 Randomizer</button>
+    <button data-v="sort">Sort it</button>
+    <button data-v="gap">Fill the gap</button>
+    <button data-v="spot">Right or wrong?</button>
+  </nav>
+  <div class="teams" id="teams"></div>
+  <button class="tool" id="fs" title="Full screen">⛶ Full screen</button>
+</header>
+
+<style>
+main{padding:clamp(12px,2vw,28px);max-width:1500px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chips button{background:transparent;border:3px solid var(--k,#8a94a3);color:var(--ink);padding:6px 16px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--k,#8a94a3);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);font-size:16px;margin:6px 0 0}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-1px;margin-right:6px}
+</style>
+<main>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--board);color:#fff;border-radius:14px;padding:14px 16px;border-top:8px solid var(--k);display:flex;flex-direction:column;gap:4px}
+.card h3{margin:0;font-size:30px;line-height:1.05;color:var(--yel)}
+.card .it{color:#b7c0cc;font-style:italic;font-size:17px}
+.card .ex{font-size:18px}
+.card .ex em{font-style:normal;color:var(--yel);font-weight:600}
+.hide-it .it,.hide-ex .ex{visibility:hidden}
+.toggles{display:flex;gap:8px;margin-left:auto}
+.toggles button{background:var(--board);color:#fff;padding:6px 14px}
+.toggles button[aria-pressed=true]{background:var(--yel);color:#111}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.row .chips{margin:0}
+.notes{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.note{background:color-mix(in srgb,var(--k) 12%,transparent);border-left:6px solid var(--k);border-radius:10px;padding:12px 16px}
+.note h4{margin:0 0 4px;font-size:22px}
+.note p{margin:4px 0}
+</style>
+<section class="view on" id="v-revise">
+  <div class="row">
+    <div class="chips" id="revChips"></div>
+    <div class="toggles">
+      <button id="tIt" aria-pressed="true">Italiano</button>
+      <button id="tEx" aria-pressed="true">Examples</button>
+    </div>
+  </div>
+  <div class="grid" id="revGrid"></div>
+  <div class="notes" id="revNotes"></div>
+</section>
+
+<style>
+.stage{background:var(--board);color:#fff;border-radius:20px;padding:clamp(18px,3vw,40px);min-height:min(62vh,560px);display:flex;flex-direction:column;gap:20px}
+.meta{display:flex;justify-content:space-between;color:#9aa4b2;font-size:18px;flex-wrap:wrap;gap:8px}
+.big{font-size:clamp(56px,9vw,128px);line-height:1;color:var(--yel);text-align:center;margin:auto 0 0}
+.sent{font-size:clamp(30px,3.6vw,52px);line-height:1.25;text-align:center;margin:auto 0 0}
+.sent .gap{display:inline-block;min-width:4.5em;border-bottom:5px solid var(--yel);color:var(--yel);padding:0 .15em}
+.sent .base{color:#9aa4b2;font-size:.7em}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:auto}
+.ans button{min-height:84px;font-size:clamp(22px,2.4vw,34px);font-weight:700;color:#fff;background:var(--k,#3b4452);border:4px solid transparent}
+.ans button small{display:block;font-size:.5em;font-weight:500;opacity:.85}
+.ans button.right{border-color:#fff;box-shadow:0 0 0 6px var(--ok)}
+.ans button.wrong{opacity:.35}
+.fb{min-height:3.2em;font-size:clamp(20px,2vw,28px);text-align:center}
+.fb b.ok{color:#4ade80}.fb b.no{color:#f87171}
+.fb .itn{display:block;color:#b7c0cc;font-style:italic;font-size:.8em}
+.ctrl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ctrl button{background:var(--yel);color:#111;font-weight:700;font-size:22px;padding:8px 28px}
+.ctrl button.sec{background:#39414e;color:#fff}
+.tally{color:var(--yel);font-weight:700}
+</style>
+<style>
+.rtop{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:16px}
+.rtop .chips{margin:0}
+.rtop label{font-weight:600}
+.timer{display:flex;gap:6px;align-items:center}
+.timer button{background:var(--board);color:#fff;padding:4px 14px;min-height:44px}
+.timer button[aria-pressed=true]{background:var(--yel);color:#111}
+.rq{display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center}
+.who{font-size:clamp(26px,3vw,40px);color:#4ade80;font-weight:700;min-height:1.2em}
+.kind{display:inline-block;padding:4px 16px;border-radius:999px;background:var(--k);font-weight:700;font-size:20px}
+.prompt{font-size:clamp(34px,4.6vw,68px);line-height:1.15;font-weight:600}
+.prompt .hl{color:var(--yel)}
+.prompt small{display:block;font-size:.5em;color:#b7c0cc;font-weight:500;margin-top:8px}
+.roll{font-size:clamp(56px,9vw,128px);color:var(--yel);opacity:.8}
+.answer{font-size:clamp(22px,2.4vw,34px);background:#232933;border-radius:14px;padding:12px 24px;max-width:1100px}
+.answer .itn{display:block;color:#b7c0cc;font-style:italic;font-size:.75em}
+.bar{height:12px;border-radius:6px;background:#232933;overflow:hidden;width:100%}
+.bar i{display:block;height:100%;width:100%;background:var(--yel);transform-origin:left}
+.bar.low i{background:var(--bad)}
+.spin{font-size:28px!important;padding:12px 40px!important}
+details.names{margin-top:16px;background:var(--board);color:#fff;border-radius:14px;padding:12px 18px}
+details.names summary{cursor:pointer;font-weight:700;font-size:20px;min-height:32px}
+details.names textarea{width:100%;min-height:120px;font:16px/1.4 Barlow,sans-serif;border-radius:10px;padding:10px;margin:10px 0;background:#232933;color:#fff;border:2px solid #39414e}
+details.names p{margin:4px 0;color:#b7c0cc}
+</style>
+<section class="view" id="v-rand">
+  <div class="rtop">
+    <label>Question types:</label>
+    <div class="chips" id="rChips"></div>
+    <div class="timer" id="rTimer"><label>Timer:</label><button data-s="0" aria-pressed="true">Off</button><button data-s="10" aria-pressed="false">10 s</button><button data-s="20" aria-pressed="false">20 s</button><button data-s="30" aria-pressed="false">30 s</button></div>
+  </div>
+  <div class="stage">
+    <div class="meta"><span>Space = spin · Enter = show answer</span><span id="rLeft"></span></div>
+    <div class="bar" id="rBar" hidden><i id="rBarI"></i></div>
+    <div class="rq" id="rQ"><div class="prompt">Press <span class="hl">Spin</span> for a quick question!</div></div>
+    <div class="ctrl" style="margin-top:auto"><button class="spin" id="rSpin">🎲 Spin</button><button class="sec" id="rShow" disabled>Show answer</button><button class="sec" id="rWho">Pick a student only</button></div>
+  </div>
+  <details class="names">
+    <summary>Students (optional) – pick someone to answer each question</summary>
+    <textarea id="rNames" placeholder="One name per line"></textarea>
+    <p>Each name comes up once before the list starts again. The list stays only in this browser.</p>
+  </details>
+</section>
+
+<section class="view" id="v-sort">
+  <div class="stage">
+    <div class="meta"><span>Which pattern follows this verb? <span class="legend" style="display:inline">(keys 1–4)</span></span><span>Verb <span id="sN"></span> · correct <span class="tally" id="sT">0</span></span></div>
+    <div class="big c" id="sVerb"></div>
+    <div class="fb" id="sFb"></div>
+    <div class="ans" id="sAns"></div>
+    <div class="ctrl"><button id="sNext">Next verb →</button><button class="sec" id="sRe">Shuffle &amp; restart</button></div>
+  </div>
+</section>
+
+<section class="view" id="v-gap">
+  <div class="chips" id="gChips"></div>
+  <div class="stage">
+    <div class="meta"><span>Choose the correct form <span style="opacity:.8">(keys 1–3)</span></span><span>Sentence <span id="gN"></span> · correct <span class="tally" id="gT">0</span></span></div>
+    <div class="sent" id="gSent"></div>
+    <div class="fb" id="gFb"></div>
+    <div class="ans" id="gAns"></div>
+    <div class="ctrl"><button id="gNext">Next sentence →</button><button class="sec" id="gRe">Shuffle &amp; restart</button></div>
+  </div>
+</section>
+
+<section class="view" id="v-spot">
+  <div class="stage">
+    <div class="meta"><span>Is the sentence correct? If not, fix it! <span style="opacity:.8">(keys 1–2)</span></span><span>Sentence <span id="pN"></span> · correct <span class="tally" id="pT">0</span></span></div>
+    <div class="sent" id="pSent"></div>
+    <div class="fb" id="pFb"></div>
+    <div class="ans" id="pAns"></div>
+    <div class="ctrl"><button id="pNext">Next sentence →</button><button class="sec" id="pRe">Shuffle &amp; restart</button></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const K={i:'var(--ing)',t:'var(--to)',s:'var(--same)',d:'var(--diff)',o:'var(--to)',x:'#0ea5e9',u:'#64748b'};
+const NAME={i:'verb + -ing',t:'verb + to + infinitive',s:'both – same meaning',d:'both – different meaning',x:'verb + object + to-inf'};
+
+/* ---------- REVISE DATA (from the class handout) ---------- */
+const REV={
+i:[["love / like","amare / piacere (in generale)","I <em>love swimming</em> in the sea."],["enjoy","godere di, trovare piacevole","My grandad <em>enjoys gardening</em>."],["fancy","avere voglia di (informale)","Do you <em>fancy going</em> to the cinema?"],["(don't) mind","non avere nulla in contrario","I <em>don't mind waiting</em>."],["dislike","non gradire","She <em>dislikes getting up</em> early."],["hate","odiare","I <em>hate being</em> late."],["can't stand / bear","non sopportare","He <em>can't stand queuing</em>."],["admit","ammettere","He <em>admitted breaking</em> the window."],["deny","negare","She <em>denied taking</em> the money."],["finish","finire di","Have you <em>finished writing</em>?"],["avoid","evitare","Try to <em>avoid eating</em> junk food."],["give up","smettere, rinunciare a","I've <em>given up drinking</em> coffee."],["miss","mancare","I <em>missed spending</em> time with you."],["can't help","non poter fare a meno di","I <em>can't help laughing</em>."],["imagine","immaginare","<em>Imagine living</em> on a desert island!"],["practise","esercitarsi a","<em>Practise speaking</em> English more."],["involve","comportare, implicare","The job <em>involves travelling</em>."],["put off","rimandare","Don't <em>put off studying</em>."],["consider","prendere in considerazione","Have you <em>considered applying</em>?"],["feel like","avere voglia di","I <em>feel like going</em> for a walk."],["keep (on)","continuare a","He <em>keeps asking</em> the same question."],["risk","rischiare","You <em>risk losing</em> your job."],["suggest","suggerire","She <em>suggested going</em> to the beach."],["recommend","consigliare (senza oggetto)","They <em>recommend visiting</em> the old town."],["go / come","attività fisiche e shopping","Let's <em>go swimming</em>!"],["spend / waste (time, money)","passare / sprecare tempo a","I <em>spend hours playing</em> games."]],
+t:[["afford","permettersi","We can't <em>afford to buy</em> a new car."],["agree","accettare di","They <em>agreed to meet</em> at six."],["arrange","organizzare di","We <em>arranged to meet</em> outside."],["ask","chiedere di","She <em>asked to see</em> the manager."],["decide","decidere di","I've <em>decided to change</em> my job."],["demand","esigere, pretendere di","They <em>demanded to speak</em> to him."],["expect","aspettarsi di","I didn't <em>expect to win</em>."],["fail","non riuscire a","She <em>failed to pass</em> the exam."],["hope","sperare di","We <em>hope to see</em> you soon."],["intend","avere intenzione di","We <em>intend to open</em> a shop."],["learn","imparare a","She's <em>learning to drive</em>."],["manage","riuscire a (con difficoltà)","I <em>managed to finish</em> on time."],["mean (= intend)","avere intenzione di","I didn't <em>mean to hurt</em> you."],["need","avere bisogno di","I <em>need to buy</em> some milk."],["offer","offrirsi di","He <em>offered to help</em> me."],["plan","progettare di","We're <em>planning to visit</em> Scotland."],["pretend","fingere di","He <em>pretended to be</em> asleep."],["promise","promettere di","I <em>promise to call</em> you."],["refuse","rifiutarsi di","He <em>refused to apologise</em>."],["seem / appear","sembrare","She <em>seems to be</em> tired."],["choose","scegliere di","She <em>chose to study</em> languages."],["try (= make an effort)","cercare di","I <em>tried to fix</em> the bike."],["want","volere","I <em>want to visit</em> Japan."],["would like / love","vorrei / mi piacerebbe","I'd <em>like to order</em> a pizza."]],
+s:[["begin","iniziare","It <em>began to rain</em> / <em>raining</em>."],["start","cominciare","I <em>started to learn</em> / <em>learning</em> Spanish."],["continue","continuare","They <em>continued to work</em> / <em>working</em>."],["help (+ to / bare inf.)","aiutare","Can you <em>help me (to) carry</em> this?"],["propose","proporre","He <em>proposed going</em> / <em>to leave</em> early."]],
+d:[["forget + to","dimenticarsi di fare","I <em>forgot to lock</em> the door."],["forget + -ing","dimenticare un'esperienza","I'll never <em>forget meeting</em> her."],["remember + to","ricordarsi di fare","<em>Remember to bring</em> your passport."],["remember + -ing","ricordare un'azione passata","I <em>remember visiting</em> Rome."],["stop + to","fermarsi per fare altro","We <em>stopped to buy</em> some water."],["stop + -ing","smettere di fare","Please <em>stop talking</em>!"],["regret + to","dispiacersi di dover (formale)","I <em>regret to inform</em> you…"],["regret + -ing","rimpiangere","I <em>regret buying</em> this phone."],["try + to","cercare di (con sforzo)","I <em>tried to call</em> you, but…"],["try + -ing","provare (esperimento)","<em>Try turning</em> it off and on again."],["mean + to","avere intenzione di","I didn't <em>mean to break</em> it."],["mean + -ing","comportare, significare","The train <em>means getting up</em> at 6."],["need + to","avere bisogno di fare","I <em>need to see</em> a doctor."],["need + -ing","aver bisogno di essere fatto","The car <em>needs washing</em>."],["go on + -ing","continuare a fare","They <em>went on talking</em> for hours."],["go on + to","passare a fare altro","She <em>went on to explain</em> the rules."],["love / like / hate + -ing","in generale","I <em>love reading</em>."],["love / like / hate + to","situazione specifica","I <em>hate to tell</em> you this."]],
+x:[["want sb to","volere che qualcuno…","Do you <em>want me to help</em>?"],["would like sb to","vorrei che qualcuno…","I'd <em>like you to meet</em> my sister."],["need sb to","aver bisogno che…","I <em>need you to sign</em> this."],["ask sb to","chiedere a qualcuno di","She <em>asked me to wait</em>."],["tell sb to","dire a qualcuno di","The teacher <em>told us to be</em> quiet."],["advise sb to","consigliare a qualcuno di","The doctor <em>advised me to rest</em>."],["encourage sb to","incoraggiare a","They <em>encouraged me to apply</em>."],["allow / permit sb to","permettere di","They don't <em>allow students to use</em> phones."],["forbid sb to","vietare di","Her parents <em>forbade her to go</em> out."],["cause sth to","causare","The flood <em>caused the bridge to collapse</em>."],["make / let sb + bare inf.","far fare / lasciar fare","They <em>made me wait</em>. <em>Let me help</em>."]]
+};
+const NOTES={
+i:[["Other uses of -ing","<b>As a subject:</b> <i>Smoking</i> is bad for your health.","<b>After prepositions</b> (always -ing): She's interested <i>in studying</i> law. · She left <i>without saying</i> goodbye."],["Negative","not + -ing: I regret <i>not studying</i> harder."]],
+t:[["Other uses of to + infinitive","<b>Purpose:</b> I went to the shop <i>to buy</i> some bread.","<b>After adjectives:</b> It's difficult <i>to understand</i> him.","<b>After question words:</b> Tell me <i>what to do</i>. I don't know <i>where to go</i>."],["Negative","not + to: I decided <i>not to go</i>. · Try <i>not to be</i> late."]],
+s:[["Tip","Avoid two -ing forms in a row: It's beginning <i>to snow</i> (not <s>beginning snowing</s>)."]],
+d:[["Remember the trick","<b>to</b> → looks forward (something to do).","<b>-ing</b> → looks back (something already done) — except <i>stop / try / mean / need</i>: learn their meanings!"]],
+x:[["Perception verbs (B2)","I saw him <i>cross</i> the road (whole action). · I saw him <i>crossing</i> the road (part of it)."]]
+};
+
+/* ---------- SORT DATA ---------- */
+const SORT=[["enjoy","i","My grandad enjoys gardening."],["fancy","i","Do you fancy going to the beach?"],["avoid","i","Avoid travelling in August."],["finish","i","Have you finished packing?"],["give up","i","I've given up drinking coffee."],["imagine","i","Imagine living on an island!"],["practise","i","Practise speaking English."],["put off","i","Don't put off booking."],["consider","i","Have you considered camping?"],["feel like","i","I feel like going for a walk."],["keep on","i","He keeps on asking questions."],["risk","i","You risk missing your flight."],["suggest","i","She suggested going sightseeing."],["can't stand","i","I can't stand queuing."],["deny","i","She denied taking the money."],["admit","i","He admitted losing the map."],["miss","i","I miss going to the beach."],["don't mind","i","I don't mind waiting."],["involve","i","The job involves travelling."],["recommend","i","They recommend visiting the old town."],
+["afford","t","We can't afford to stay in a hotel."],["agree","t","They agreed to meet at six."],["arrange","t","We arranged to meet at the station."],["decide","t","We decided to go camping."],["expect","t","I didn't expect to see you here!"],["fail","t","She failed to catch the train."],["hope","t","I hope to visit Japan."],["learn","t","She's learning to dive."],["manage","t","We managed to find a B&B."],["offer","t","He offered to carry my bag."],["plan","t","We're planning to rent bikes."],["pretend","t","He pretended to be asleep."],["promise","t","I promise to send a postcard."],["refuse","t","He refused to pay for the tour."],["seem","t","The guide seems to be tired."],["would like","t","I'd like to book a room."],["choose","t","She chose to travel alone."],["want","t","I want to go on a safari."],
+["begin","s","It began to rain / raining."],["start","s","I started to learn / learning Spanish."],["continue","s","They continued to walk / walking."],
+["remember","d","Remember to take your passport! · I remember visiting Rome."],["forget","d","I forgot to lock the door. · I'll never forget seeing Venice."],["stop","d","We stopped to take a photo. · Stop complaining!"],["try","d","I tried to call you. · Try turning it off and on."],["regret","d","I regret buying this. · We regret to inform you…"],["go on","d","They went on talking. · She went on to explain the rules."],["mean","d","I didn't mean to hurt you. · It means getting up at 6."]];
+
+/* ---------- GAP DATA: s, options, answer index, category, why ---------- */
+const G=[
+["I really enjoy ___ new cities on holiday.","explore",["exploring","to explore"],0,"i","enjoy + -ing"],
+["We've decided ___ camping in the mountains this summer.","go",["going","to go"],1,"t","decide + to + infinitive"],
+["Do you fancy ___ on a day trip to Florence?","go",["going","to go"],0,"i","fancy + -ing"],
+["My parents can't afford ___ a package holiday this year.","book",["booking","to book"],1,"t","afford + to + infinitive"],
+["Try to avoid ___ rubbish on the beach.","leave",["leaving","to leave"],0,"i","avoid + -ing"],
+["She promised ___ me a postcard from Rome.","send",["sending","to send"],1,"t","promise + to + infinitive"],
+["I can't stand ___ at the check-in desk.","queue",["queuing","to queue"],0,"i","can't stand + -ing"],
+["We managed ___ a cheap B&B near the beach.","find",["finding","to find"],1,"t","manage + to + infinitive (riuscire a)"],
+["Have you finished ___ your suitcase yet?","pack",["packing","to pack"],0,"i","finish + -ing"],
+["He refused ___ for an expensive guided tour.","pay",["paying","to pay"],1,"t","refuse + to + infinitive"],
+["I don't mind ___ by bus if it's cheaper.","travel",["travelling","to travel"],0,"i","(don't) mind + -ing"],
+["We're planning ___ bikes to explore the island.","rent",["renting","to rent"],1,"t","plan + to + infinitive"],
+["Our guide suggested ___ the old town early in the morning.","visit",["visiting","to visit"],0,"i","suggest + -ing (or: suggested that we should visit)"],
+["They agreed ___ us outside the station.","meet",["meeting","to meet"],1,"t","agree + to + infinitive"],
+["You should practise ___ English before your trip to London.","speak",["speaking","to speak"],0,"i","practise + -ing"],
+["I hope ___ the Northern Lights one day.","see",["seeing","to see"],1,"t","hope + to + infinitive"],
+["She gave up ___ to surf after three days.","try",["trying","to try"],0,"i","give up + -ing"],
+["I didn't expect ___ the safari so much!","enjoy",["enjoying","to enjoy"],1,"t","expect + to + infinitive"],
+["We spent hours ___ for accommodation online.","look",["looking","to look"],0,"i","spend time + -ing"],
+["He pretended ___ asleep when the guide asked for volunteers.","be",["being","to be"],1,"t","pretend + to + infinitive"],
+["Imagine ___ on a tropical island!","live",["living","to live"],0,"i","imagine + -ing"],
+["I'm learning ___ so I can see the coral reef.","dive",["diving","to dive"],1,"t","learn + to + infinitive"],
+["Let's go ___ on the beach this afternoon!","sunbathe",["sunbathing","to sunbathe"],0,"i","go + -ing (activities)"],
+["Would you like ___ us on the boat trip?","join",["joining","to join"],1,"t","would like + to + infinitive"],
+["Don't put off ___ your flights – prices go up!","book",["booking","to book"],0,"i","put off + -ing"],
+["She's interested in ___ about the local culture.","learn",["learning","to learn"],0,"o","After a preposition (in, at, about, without…) → always -ing"],
+["I'm thinking about ___ on a road trip.","go",["going","to go"],0,"o","After a preposition → -ing"],
+["We went to the market ___ some souvenirs.","buy",["buying","to buy"],1,"o","Purpose (= in order to) → to + infinitive"],
+["It's difficult ___ a quiet beach in August.","find",["finding","to find"],1,"o","After adjectives → to + infinitive"],
+["___ light is the best way to see Europe.","travel",["Travelling","To travel"],0,"o","-ing as the subject of the sentence"],
+["Can you tell me how ___ to the station?","get",["getting","to get"],1,"o","After question words (how, what, where…) → to + infinitive"],
+["She left the hotel without ___ goodbye.","say",["saying","to say"],0,"o","After a preposition → -ing"],
+["Remember ___ your passport!","take",["taking","to take"],1,"d","remember + to = ricordarsi di fare (prima di farlo)"],
+["I remember ___ Rome when I was six.","visit",["visiting","to visit"],0,"d","remember + -ing = ricordare un'azione passata"],
+["I'll never forget ___ the Colosseum for the first time.","see",["seeing","to see"],0,"d","forget + -ing = un'esperienza passata"],
+["I forgot ___ the hotel – now there are no rooms left!","book",["booking","to book"],1,"d","forget + to = dimenticarsi di fare (e non farlo)"],
+["We stopped ___ a photo of the view.","take",["taking","to take"],1,"d","stop + to = fermarsi per fare un'altra cosa"],
+["Please stop ___ about the weather!","complain",["complaining","to complain"],0,"d","stop + -ing = smettere di fare"],
+["I tried ___ the hotel, but nobody answered.","call",["calling","to call"],1,"d","try + to = cercare di (con sforzo)"],
+["If you feel sick on the boat, try ___ at the horizon.","look",["looking","to look"],0,"d","try + -ing = provare (come esperimento)"],
+["I regret ___ my camera at home.","leave",["leaving","to leave"],0,"d","regret + -ing = rimpiangere un'azione passata"],
+["We regret ___ you that your flight is delayed.","inform",["informing","to inform"],1,"d","regret + to = dispiacersi di dover (formale)"],
+["My bike needs ___ – the tyre is flat.","repair",["repairing","to repair"],0,"d","need + -ing = needs to be repaired (passivo)"],
+["Taking the night train means ___ up at 5 a.m.","get",["getting","to get"],0,"d","mean + -ing = comportare"],
+["It began ___ as soon as we arrived at the campsite.","rain",["raining","to rain"],-1,"s","begin + -ing OR to + infinitive: both correct, same meaning!"],
+["The guide told us ___ by the bus.","wait",["waiting","to wait","wait"],1,"x","tell + object + to + infinitive"],
+["My parents let me ___ on the school trip.","go",["going","to go","go"],2,"x","let + object + bare infinitive (no to!)"],
+["Do you want me ___ you with your luggage?","help",["helping","to help","help"],1,"x","want + object + to + infinitive"]
+];
+const GCATS=[["all","All","#64748b"],["i","-ing","var(--ing)"],["t","to + inf.","var(--to)"],["o","Other uses","#0ea5e9"],["d","Meaning changes","var(--diff)"],["x","+ object","#0ea5e9"]];
+
+/* ---------- SPOT DATA: sentence, correct?, correction/explanation ---------- */
+const P=[
+["I didn't expect seeing you here!",0,"I didn't expect <b>to see</b> you here! (expect + to)"],
+["She's saving money to travel around the world.",1,"Correct: to + infinitive for purpose."],
+["He suggested to order some pizzas.",0,"He suggested <b>ordering</b> some pizzas. (suggest + -ing)"],
+["We decided going to the beach.",0,"We decided <b>to go</b> to the beach. (decide + to)"],
+["To surf is a popular activity on this beach.",0,"<b>Surfing</b> is a popular activity… (-ing as subject)"],
+["They're going to try to change their flights.",1,"Correct: try + to = make an effort."],
+["Would you mind to close the window?",0,"Would you mind <b>closing</b> the window? (mind + -ing)"],
+["I'm happy to help you with your luggage.",1,"Correct: adjective + to + infinitive."],
+["She's very good at read maps.",0,"She's very good at <b>reading</b> maps. (preposition + -ing)"],
+["The guide told us to wait by the bus.",1,"Correct: tell + object + to + infinitive."],
+["My parents let me to go on the school trip.",0,"My parents let me <b>go</b>… (let + object + bare infinitive)"],
+["I want that you come with me.",0,"I want <b>you to come</b> with me. (want + object + to)"],
+["We managed finishing the trek before dark.",0,"We managed <b>to finish</b> the trek… (manage + to)"],
+["He kept on asking the same question.",1,"Correct: keep (on) + -ing."],
+["I don't know where going tomorrow.",0,"I don't know where <b>to go</b> tomorrow. (question word + to)"],
+["I'm looking forward to see you in Rome.",0,"I'm looking forward to <b>seeing</b> you. (to is a preposition here!)"],
+["We stopped to buy some water at the station.",1,"Correct: stop + to = fermarsi per fare altro."],
+["I regret not bringing my camera.",1,"Correct: not + -ing."],
+["Try to not be late for the bus.",0,"Try <b>not to be</b> late. (not goes before to)"],
+["Can you help me carry this suitcase?",1,"Correct: help + (to) infinitive – without to is more common."],
+["I can't afford going on holiday this year.",0,"I can't afford <b>to go</b> on holiday… (afford + to)"],
+["Do you fancy to go to the theme park?",0,"Do you fancy <b>going</b> to the theme park? (fancy + -ing)"],
+["The car needs washing after the road trip.",1,"Correct: need + -ing = needs to be washed."],
+["She left without to say goodbye.",0,"She left without <b>saying</b> goodbye. (preposition + -ing)"]
+];
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* teams */
+const team=[{n:'Team A',s:0},{n:'Team B',s:0}];let cur=0;
+function drawTeams(){$('teams').innerHTML=team.map((t,i)=>`<div class="team ${i===cur?'on':''}"><span data-t="${i}" title="Tap to make it this team's turn">${t.n}</span><b>${t.s}</b><button data-a="${i}" aria-label="Add a point">+</button><button data-m="${i}" aria-label="Remove a point">−</button></div>`).join('')}
+$('teams').onclick=e=>{const d=e.target.dataset;if(d.a)team[d.a].s++;if(d.m&&team[d.m].s>0)team[d.m].s--;if(d.t)cur=+d.t;drawTeams()};
+drawTeams();
+
+/* navigation */
+let view='revise';
+function show(v){view=v;document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v))}
+$('nav').onclick=e=>{if(e.target.dataset.v)show(e.target.dataset.v)};
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+
+/* revise */
+let rc='i';
+const RCH=[["i","Verb + -ing"],["t","Verb + to + inf."],["s","Both – same meaning"],["d","Both – different meaning"],["x","Verb + object + to"]];
+function drawRev(){
+  $('revChips').innerHTML=RCH.map(([k,l])=>`<button style="--k:${K[k]}" data-k="${k}" aria-pressed="${k===rc}">${l}</button>`).join('');
+  $('revGrid').innerHTML=REV[rc].map(([v,it,ex])=>`<div class="card" style="--k:${K[rc]}"><h3 class="c">${v}</h3><div class="it">${it}</div><div class="ex">${ex}</div></div>`).join('');
+  $('revNotes').innerHTML=(NOTES[rc]||[]).map(([h,...ps])=>`<div class="note" style="--k:${K[rc]}"><h4 class="c">${h}</h4>${ps.map(p=>`<p>${p}</p>`).join('')}</div>`).join('');
+}
+$('revChips').onclick=e=>{if(e.target.dataset.k){rc=e.target.dataset.k;drawRev()}};
+const tg=(btn,cls)=>btn.onclick=()=>{const on=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',on);$('v-revise').classList.toggle(cls,!on)};
+tg($('tIt'),'hide-it');tg($('tEx'),'hide-ex');
+drawRev();
+
+/* generic quiz runner */
+function quiz(o){
+  let list=[],i=0,score=0,done=false;
+  const st={};
+  st.restart=()=>{list=shuffle(o.pool());i=0;score=0;draw()};
+  function draw(){
+    done=false;const it=list[i];
+    $(o.p+'N').textContent=(i+1)+' / '+list.length;$(o.p+'T').textContent=score;
+    $(o.p+'Fb').innerHTML='';
+    o.render(it);
+    $(o.p+'Ans').innerHTML=o.opts(it).map((b,j)=>`<button data-j="${j}" style="--k:${b.k||'#3b4452'}">${b.l}${b.s?`<small>${b.s}</small>`:''}</button>`).join('');
+  }
+  function pick(j){
+    if(done)return;done=true;const it=list[i];const ok=o.check(it,j);if(ok)score++;
+    $(o.p+'T').textContent=score;
+    const bs=[...$(o.p+'Ans').children];
+    bs.forEach((b,k)=>{if(o.check(it,k))b.classList.add('right');else b.classList.add('wrong')});
+    $(o.p+'Fb').innerHTML=`<b class="${ok?'ok':'no'}">${ok?'✔ Correct!':'✘ Not quite.'}</b> `+o.fb(it,j);
+    o.after&&o.after(it,j);
+  }
+  st.pick=pick;
+  st.next=()=>{if(i<list.length-1){i++;draw()}else{$(o.p+'Fb').innerHTML=`<b class="ok">Finished! ${score} / ${list.length}</b><span class="itn">Press “Shuffle &amp; restart” to play again.</span>`;$(o.p+'Ans').innerHTML=''}};
+  $(o.p+'Ans').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.j)};
+  $(o.p+'Next').onclick=st.next;$(o.p+'Re').onclick=st.restart;
+  st.restart();return st;
+}
+
+/* sort */
+const SB=[["i","-ing","enjoy going"],["t","to + infinitive","decide to go"],["s","Both","same meaning"],["d","Both","meaning changes!"]];
+const sortQ=quiz({p:'s',pool:()=>SORT,
+  render:it=>{$('sVerb').textContent=it[0]},
+  opts:()=>SB.map(([k,l,s])=>({k:K[k],l,s})),
+  check:(it,j)=>SB[j][0]===it[1],
+  fb:it=>`<span style="color:var(--yel)">${NAME[it[1]]}</span><span class="itn" style="font-style:normal;color:#dfe4ea">${it[2]}</span>`});
+
+/* gap */
+let gc='all';
+function drawGChips(){$('gChips').innerHTML=GCATS.map(([k,l,c])=>`<button style="--k:${c}" data-k="${k}" aria-pressed="${k===gc}">${l}</button>`).join('')}
+const gapQ=quiz({p:'g',pool:()=>G.filter(g=>gc==='all'||g[4]===gc||(gc==='d'&&g[4]==='s')),
+  render:it=>{$('gSent').innerHTML=it[0].replace('___',`<span class="gap" id="gGap">&nbsp;</span> <span class="base">(${it[1]})</span>`)},
+  opts:it=>it[2].map(l=>({l})),
+  check:(it,j)=>it[3]===-1||it[3]===j,
+  fb:(it)=>it[5],
+  after:(it,j)=>{$('gGap').textContent=it[3]===-1?it[2][j]:it[2][it[3]];document.querySelector('#gSent .base').remove()}});
+$('gChips').onclick=e=>{if(e.target.dataset.k){gc=e.target.dataset.k;drawGChips();gapQ.restart()}};
+drawGChips();
+
+/* spot */
+const spotQ=quiz({p:'p',pool:()=>P,
+  render:it=>{$('pSent').textContent=it[0]},
+  opts:()=>[{l:'✔ Correct',k:'var(--ok)'},{l:'✘ Wrong',k:'var(--bad)'}],
+  check:(it,j)=>(j===0)===!!it[1],
+  fb:it=>it[2]});
+
+/* ---------- RANDOMIZER ---------- */
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const strip=s=>s.replace(/<[^>]+>/g,'');
+const DIFF=['forget','remember','stop','regret','try','mean','need','go on'];
+const TALK=["your last holiday","your dream holiday","a school trip","a day trip near home","a holiday that went wrong","travelling with your family","a perfect weekend","being a responsible tourist"];
+const RT={
+ p:{l:'‑ing or to?',k:'var(--ing)',make(){const s=pickOne(SORT);return{q:`<span class="hl">${s[0]}</span> + … ?<small>‑ing, to + infinitive or both?</small>`,a:`<b>${NAME[s[1]]}</b><span class="itn">${s[2]}</span>`}}},
+ t:{l:'Translate',k:'var(--to)',make(){const c=pickOne(['i','t','x']);const r=pickOne(REV[c]);return{q:`How do you say<br><span class="hl">“${r[1]}”</span>?<small>Say the verb + its pattern</small>`,a:`<b>${r[0]}</b> → ${NAME[c]}<span class="itn">${strip(r[2])}</span>`}}},
+ g:{l:'Quick gap',k:'#0ea5e9',make(){const g=pickOne(G);return{q:g[0].replace('___',`<span class="hl">_____</span>`)+`<small>(${g[1]})</small>`,a:`<b>${g[3]===-1?g[2].join(' / '):g[2][g[3]]}</b><span class="itn">${g[5]}</span>`}}},
+ w:{l:'Right or wrong?',k:'var(--bad)',make(){const p=pickOne(P);return{q:`${p[0]}<small>Correct or wrong?</small>`,a:`<b>${p[1]?'✔ Correct':'✘ Wrong'}</b><span class="itn" style="font-style:normal">${p[2]}</span>`}}},
+ d:{l:'What’s the difference?',k:'var(--diff)',make(){const v=pickOne(DIFF);const r=REV.d.filter(x=>x[0].startsWith(v+' '));return{q:r.map(x=>`<div>${strip(x[2])}</div>`).join('')+`<small>Explain the difference</small>`,a:r.map(x=>`<b>${x[0]}</b> = ${x[1]}`).join('<br>')}}},
+ s:{l:'Make a sentence',k:'var(--same)',make(){const c=pickOne(['i','t']);const v=pickOne(SORT.filter(x=>x[1]===c));return{q:`Make a sentence about<br><span class="hl">${pickOne(TALK)}</span><small>using “${v[0]}”</small>`,a:`<b>${v[0]} + ${c==='i'?'‑ing':'to + infinitive'}</b><span class="itn">e.g. ${v[2]}</span>`}}}
+};
+const ron=new Set(Object.keys(RT));
+function drawRChips(){$('rChips').innerHTML=Object.entries(RT).map(([k,t])=>`<button style="--k:${t.k}" data-k="${k}" aria-pressed="${ron.has(k)}">${t.l}</button>`).join('')}
+$('rChips').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(ron.has(k)){if(ron.size>1)ron.delete(k)}else ron.add(k);drawRChips()};
+drawRChips();
+
+let secs=0,tmr=null,ans='',rolling=false,bag=[];
+$('rTimer').onclick=e=>{const s=e.target.dataset.s;if(s===undefined)return;secs=+s;[...$('rTimer').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s))};
+let names=[];
+try{$('rNames').value=localStorage.getItem('vp-names')||''}catch(e){}
+const readNames=()=>{names=$('rNames').value.split('\n').map(s=>s.trim()).filter(Boolean);try{localStorage.setItem('vp-names',$('rNames').value)}catch(e){}};
+$('rNames').oninput=()=>{readNames();bag=[];updLeft()};readNames();
+function updLeft(){$('rLeft').textContent=names.length?`Students left this round: ${bag.length||names.length}`:''}
+updLeft();
+function nextName(){if(!names.length)return'';if(!bag.length)bag=shuffle(names);const n=bag.pop();updLeft();if(!bag.length)$('rLeft').textContent='Round complete – everyone has had a turn!';return n}
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function stopTimer(){clearInterval(tmr);tmr=null}
+function startTimer(){stopTimer();if(!secs){$('rBar').hidden=true;return}
+  $('rBar').hidden=false;const t0=Date.now();const I=$('rBarI');
+  tmr=setInterval(()=>{const left=1-(Date.now()-t0)/(secs*1000);I.style.transform=`scaleX(${Math.max(0,left)})`;$('rBar').classList.toggle('low',left<.3);if(left<=0){stopTimer();showAns()}},100)}
+function showAns(){if(!ans)return;stopTimer();$('rBar').hidden=true;const d=document.createElement('div');d.className='answer';d.innerHTML=ans;$('rQ').appendChild(d);ans='';$('rShow').disabled=true}
+function spin(){
+  if(rolling)return;rolling=true;stopTimer();$('rBar').hidden=true;$('rShow').disabled=true;
+  const t=RT[pickOne([...ron])];const item=t.make();const who=nextName();
+  const finish=()=>{rolling=false;ans=item.a;
+    $('rQ').innerHTML=`<div class="who">${who?'🙋 '+esc(who):''}</div><span class="kind" style="--k:${t.k}">${t.l}</span><div class="prompt">${item.q}</div>`;
+    $('rShow').disabled=false;startTimer()};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return finish();
+  let n=0;const words=SORT.map(s=>s[0]);
+  const iv=setInterval(()=>{$('rQ').innerHTML=`<div class="roll c">${pickOne(words)}</div>`;if(++n>14){clearInterval(iv);finish()}},70);
+}
+$('rSpin').onclick=spin;$('rShow').onclick=showAns;
+$('rWho').onclick=()=>{const w=nextName();if(!w){$('rQ').innerHTML='<div class="prompt">Add your students’ names below first.</div>';document.querySelector('details.names').open=true;return}
+  $('rQ').innerHTML=`<div class="roll c" style="color:#4ade80">🙋 ${esc(w)}</div>`};
+addEventListener('keydown',e=>{if(view!=='rand'||e.target.tagName==='TEXTAREA')return;
+  if(e.key===' '){e.preventDefault();spin()}else if(e.key==='Enter'){e.preventDefault();showAns()}});
+
+/* keyboard: 1–4 answer, → / Enter next */
+const Q={sort:sortQ,gap:gapQ,spot:spotQ};
+addEventListener('keydown',e=>{const q=Q[view];if(!q||e.target.tagName==='INPUT')return;
+  if(/^[1-4]$/.test(e.key)){const b=document.querySelector(`#v-${view} .ans button[data-j="${e.key-1}"]`);if(b)q.pick(e.key-1)}
+  if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();q.next()}});
+}
+</script>
+</body>
+</html>
